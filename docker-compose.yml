@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.0
+    platform: linux/amd64
+    container_name: movie-cms-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: movie_cms
+      MYSQL_USER: movie_user
+      MYSQL_PASSWORD: movie_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - movie-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: movie-cms-backend
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: movie_cms
+      MYSQL_USER: movie_user
+      MYSQL_PASSWORD: movie_pass
+      STORAGE_URL_PREFIX: /api/files
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - movie-network
+
+  frontend-admin:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    container_name: movie-cms-admin
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+    networks:
+      - movie-network
+
+volumes:
+  mysql_data:
+  uploads_data:
+
+networks:
+  movie-network:
+    driver: bridge

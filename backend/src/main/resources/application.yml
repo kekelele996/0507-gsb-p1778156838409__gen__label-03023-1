@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:3306/${MYSQL_DATABASE:movie_cms}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      max-file-size: 2048MB
+      max-request-size: 2048MB
+
+# 文件存储配置
+storage:
+  type: local  # local 或 oss
+  local:
+    path: ${STORAGE_PATH:/app/uploads}
+    url-prefix: ${STORAGE_URL_PREFIX:http://localhost:8080/api/files}
+  oss:
+    endpoint: ${OSS_ENDPOINT:oss-cn-hangzhou.aliyuncs.com}
+    access-key-id: ${OSS_ACCESS_KEY_ID:your-access-key}
+    access-key-secret: ${OSS_ACCESS_KEY_SECRET:your-secret}
+    bucket-name: ${OSS_BUCKET_NAME:your-bucket}
+    url-prefix: ${OSS_URL_PREFIX:https://your-bucket.oss-cn-hangzhou.aliyuncs.com}
+  # CDN加速配置
+  cdn:
+    enabled: ${CDN_ENABLED:false}
+    domain: ${CDN_DOMAIN:}  # CDN域名，如 https://cdn.example.com
+
+# 图片处理配置
+image:
+  thumbnail:
+    sizes:
+      - name: small
+        width: 150
+        height: 200
+      - name: medium
+        width: 300
+        height: 400
+      - name: large
+        width: 600
+        height: 800
+  watermark:
+    enabled: true
+    text: "© MovieCMS"
+    opacity: 0.5
+  strip-exif: true  # 是否去除EXIF信息
+
+# 视频处理配置
+video:
+  allowed-formats:
+    - mp4
+    - avi
+    - mov
+    - mkv
+  max-size: 2147483648  # 2GB
+  screenshot-count: 5
