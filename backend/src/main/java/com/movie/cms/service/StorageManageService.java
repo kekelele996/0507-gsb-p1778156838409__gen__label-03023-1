@@ -59,7 +59,49 @@ public class StorageManageService {
         stats.put("warningThreshold", warningThreshold * 100);
         stats.put("isWarning", (double) totalUsed / maxTotalSize > warningThreshold);
 
+        // 按文件类型统计
+        stats.put("fileTypes", getFileTypeStats());
+
         return stats;
+    }
+
+    /**
+     * 获取按文件类型的统计
+     */
+    private Map<String, Map<String, Object>> getFileTypeStats() {
+        Map<String, Map<String, Object>> fileTypes = new HashMap<>();
+
+        // 海报（竖版+横版）
+        Long posterSize = mediaFileRepository.sumFileSizeByMediaType(MediaFile.MediaType.POSTER_VERTICAL) +
+                          mediaFileRepository.sumFileSizeByMediaType(MediaFile.MediaType.POSTER_HORIZONTAL);
+        Long posterCount = mediaFileRepository.countByMediaType(MediaFile.MediaType.POSTER_VERTICAL) +
+                           mediaFileRepository.countByMediaType(MediaFile.MediaType.POSTER_HORIZONTAL);
+        fileTypes.put("posters", createTypeStats("海报", posterSize, posterCount));
+
+        // 剧照
+        Long stillSize = mediaFileRepository.sumFileSizeByMediaType(MediaFile.MediaType.STILL);
+        Long stillCount = mediaFileRepository.countByMediaType(MediaFile.MediaType.STILL);
+        fileTypes.put("stills", createTypeStats("剧照", stillSize, stillCount));
+
+        // 预告片
+        Long trailerSize = mediaFileRepository.sumFileSizeByMediaType(MediaFile.MediaType.TRAILER);
+        Long trailerCount = mediaFileRepository.countByMediaType(MediaFile.MediaType.TRAILER);
+        fileTypes.put("trailers", createTypeStats("预告片", trailerSize, trailerCount));
+
+        // 其他
+        Long otherSize = mediaFileRepository.sumFileSizeByMediaType(MediaFile.MediaType.OTHER);
+        Long otherCount = mediaFileRepository.countByMediaType(MediaFile.MediaType.OTHER);
+        fileTypes.put("others", createTypeStats("其他", otherSize, otherCount));
+
+        return fileTypes;
+    }
+
+    private Map<String, Object> createTypeStats(String name, Long size, Long count) {
+        Map<String, Object> typeStats = new HashMap<>();
+        typeStats.put("name", name);
+        typeStats.put("size", size != null ? size : 0L);
+        typeStats.put("count", count != null ? count : 0L);
+        return typeStats;
     }
 
     /**
