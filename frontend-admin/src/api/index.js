@@ -90,4 +90,13 @@ export const mediaApi = {
   updateGroup: (id, groupName) => api.put(`/media/${id}/group`, { groupName })
 }
 
+export const storageApi = {
+  getStats: () => api.get('/storage/stats'),
+  getMyQuota: () => api.get('/storage/quota'),
+  getUserQuota: (userId) => api.get(`/storage/quota/${userId}`),
+  updateUserQuota: (userId, totalQuota) => api.put(`/storage/quota/${userId}`, { totalQuota }),
+  getMyFileStats: () => api.get('/storage/files/stats'),
+  cleanupChunks: () => api.post('/storage/cleanup/chunks')
+}
+
 export default api

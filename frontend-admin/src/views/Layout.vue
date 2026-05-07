@@ -11,6 +11,10 @@
           <el-icon><Upload /></el-icon>
           <span>上传中心</span>
         </el-menu-item>
+        <el-menu-item index="/storage" v-if="isAdmin">
+          <el-icon><DataLine /></el-icon>
+          <span>存储统计</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
     <el-container>
@@ -31,6 +35,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { DataLine } from '@element-plus/icons-vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -41,6 +46,7 @@ const user = computed(() => {
 })
 
 const canUpload = computed(() => ['ADMIN', 'EDITOR'].includes(user.value?.role))
+const isAdmin = computed(() => user.value?.role === 'ADMIN')
 
 const roleType = computed(() => {
   const role = user.value?.role
