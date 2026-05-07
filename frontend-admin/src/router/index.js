@@ -15,7 +15,8 @@ const routes = [
       { path: 'movies', component: () => import('../views/MovieList.vue') },
       { path: 'content/:movieId', component: () => import('../views/ContentEditor.vue') },
       { path: 'media/:movieId', component: () => import('../views/MediaManager.vue') },
-      { path: 'upload', component: () => import('../views/UploadCenter.vue') }
+      { path: 'upload', component: () => import('../views/UploadCenter.vue') },
+      { path: 'storage', component: () => import('../views/StorageDashboard.vue') }
     ]
   }
 ]

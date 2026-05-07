@@ -43,11 +43,9 @@ public class StorageManageService {
     public Map<String, Object> getStorageStats() {
         Map<String, Object> stats = new HashMap<>();
 
-        // 总使用空间
         Long totalUsed = quotaRepository.getTotalUsedSpace();
         totalUsed = totalUsed != null ? totalUsed : 0L;
 
-        // 磁盘实际使用
         File uploadDir = new File(storagePath);
         long diskUsed = calculateDirSize(uploadDir);
 
@@ -58,6 +56,50 @@ public class StorageManageService {
         stats.put("usagePercent", (double) totalUsed / maxTotalSize * 100);
         stats.put("warningThreshold", warningThreshold * 100);
         stats.put("isWarning", (double) totalUsed / maxTotalSize > warningThreshold);
+
+        List<Object[]> rows = mediaFileRepository.getStatsByMediaType();
+        long posterCount = 0;
+        long posterSize = 0;
+        long stillCount = 0;
+        long stillSize = 0;
+        long trailerCount = 0;
+        long trailerSize = 0;
+
+        for (Object[] row : rows) {
+            MediaFile.MediaType type = (MediaFile.MediaType) row[0];
+            long count = ((Number) row[1]).longValue();
+            long size = ((Number) row[2]).longValue();
+            if (type == MediaFile.MediaType.POSTER_VERTICAL || type == MediaFile.MediaType.POSTER_HORIZONTAL) {
+                posterCount += count;
+                posterSize += size;
+            } else if (type == MediaFile.MediaType.STILL) {
+                stillCount += count;
+                stillSize += size;
+            } else if (type == MediaFile.MediaType.TRAILER) {
+                trailerCount += count;
+                trailerSize += size;
+            }
+        }
+
+        Map<String, Object> poster = new HashMap<>();
+        poster.put("type", "POSTER");
+        poster.put("label", "海报");
+        poster.put("count", posterCount);
+        poster.put("size", posterSize);
+
+        Map<String, Object> still = new HashMap<>();
+        still.put("type", "STILL");
+        still.put("label", "剧照");
+        still.put("count", stillCount);
+        still.put("size", stillSize);
+
+        Map<String, Object> trailer = new HashMap<>();
+        trailer.put("type", "TRAILER");
+        trailer.put("label", "预告片");
+        trailer.put("count", trailerCount);
+        trailer.put("size", trailerSize);
+
+        stats.put("byType", Map.of("POSTER", poster, "STILL", still, "TRAILER", trailer));
 
         return stats;
     }
